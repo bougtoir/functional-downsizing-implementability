@@ -1,42 +1,48 @@
-# Functional downsizing — implementability reproduction package
+# Functional downsizing — historical implementability reproduction snapshot
 
-Reproduction code and canonical results for "When moving people is costly, move functions: voluntary coalitional relocation, home functions, and public-service infrastructure in a depopulating region".
+This repository is a **public, versioned research reproduction snapshot** for the earlier voluntary-relocation / service-downsizing analysis. It is **not the authoritative, up-to-date working directory** for subsequent journal manuscripts or the later cross-municipal accessibility and policy-safeguard experiments. Those later analyses must not be claimed reproducible from this snapshot without a separately verified release.
 
-Contents:
-- `src/optimization/`: planner + voluntary coalitional relocation MILP models (scipy HiGHS)
-- `src/analysis/`: all-coalitions certificate, lexicographic second stage, sensitivity grid, voluntary/coalition runs
-- `src/preprocess/`, `src/common.py`, `src/download/`: preprocessing and public-data acquisition scripts
-- `src/validation/`: audit scripts
-- `src/tables/`, `src/figures/`: table/figure builders reading canonical outputs
-- `outputs/`: canonical machine-readable results (all_coalitions certificate, lexicographic, toy counterexample, sensitivity grid, baselines)
-- `tests/`: pytest suite incl. toy counterexample regression
-- `data/processed/`: derived demand/facility/geography inputs (generated from public sources; included so canonical analyses run end-to-end)
-- `data/public_inputs/`: acquisition ledger (URL, version, SHA-256, license) for public sources; raw third-party data are NOT redistributed — re-acquire via `src/download/public_data.py` per the ledger
+The source-of-truth for ongoing development is maintained separately. Do not infer that the newest working analyses, their current numerical findings, or final submitted manuscripts are present here.
 
-Environment: `pip install -r requirements.txt` (Python 3.10, scipy HiGHS MILP).
+## What is included
 
-Reproduce the headline numbers:
-- `python -m src.analysis.run_all_coalitions` — sufficient certificate over 2^144 coalitions
-- `python -m src.analysis.run_lexicographic` — stage-2 max-movers tolerance check
-- `python -m pytest tests/` — toy counterexample + model regression
+- `src/optimization/` and `src/analysis/`: original model and computational procedures.
+- `src/preprocess/` and `src/download/`: preprocessing and upstream acquisition procedures.
+- `src/validation/` and `tests/`: checks and regression tests.
+- `config/analysis.yaml`: historical scenario configuration.
+- `data/processed/`: derived research inputs used by the historical analyses.
+- `data/public_inputs/`: upstream provenance and acquisition metadata.
+- `outputs/`: canonical historical model outputs and figures.
 
-Numerical certification: `run_all_coalitions` reports a per-cell certified
-lower bound (`certified_lb`) taken **directly from the solver-reported
-`mip_dual_bound`** (HiGHS dual bound of the relaxed implementability MILP),
-plus `solver_status`, `solver_mip_gap`, `solver_primal_objective` and
-`solver_mip_node_count`. `certified_lb` is never reconstructed from the
-primal objective and optimality gap.
+**Interpretation:** Model expenditure is expressed in normalized modeling units, not verified municipal currency. Residential acceptance parameters are illustrative; no individual residential preferences are empirically estimated. Numerical certificates are conditional on the specified formulation and solver precision. The historical figures should not be read as results of the newer geographic policy-safeguard study.
 
-Classification (`src/analysis/certification.py`) is a pure function of
-solver evidence — dual bound vs the maintain reference objective — via
-`reported_max_unexcluded_improvement = max(0, E0 - LB_R)` against an
-explicit threshold (1e-9 absolute model-cost units). Classes:
-NUMERICAL_NON_IMPROVEMENT_BOUND / UNKNOWN / INVALID. The incumbent's mover
-count (`returned_zero_mover_solution`) is a separate diagnostic and never
-enters the classification. `no_switch_certified` is a deprecated
-bound-derived alias kept only for downstream readers. See
-`outputs/all_coalitions/all_coalitions_certificate.csv`,
-`tests/test_dual_bound_extraction.py` and
-`tests/test_certification_classification.py`.
+## Reproducing the historical analysis
 
-No LICENSE file is included: reuse rights reserved pending the author's license decision.
+Use Python 3.10 and the pinned dependencies where applicable:
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest tests/
+python -m src.analysis.run_all_coalitions
+python -m src.analysis.run_lexicographic
+```
+
+These commands describe the historical reproduction workflow, **not a new independently performed verification**. Network validation may require upstream raw geographic sources that are intentionally not committed. See `data/public_inputs/acquisition_ledger.json` and `src/download/public_data.py`. For files with upstream URLs and hashes, verify any newly acquired version against the recorded source; a live URL may no longer serve identical bytes.
+
+## Dataset attribution and reuse
+
+The underlying sources include WorldPop population data, Japan's National Land Numerical Information administrative boundary and medical institution data, and © OpenStreetMap contributors (ODbL). See [DATA_PROVENANCE_AND_REUSE.md](DATA_PROVENANCE_AND_REUSE.md) for scope and caveats.
+
+Processed files can retain source-derived information, including healthcare-facility names and location data. The presence of a derived file here is **not a blanket permission for onward redistribution or relicensing**. Anyone redistributing or repackaging such files must check current upstream terms, attribution, and any database-specific conditions.
+
+## Code and rights
+
+**No project-wide LICENSE has yet been selected.** Public visibility on GitHub does not by itself grant a general open-source license. Do not apply a new software or data license without explicit author approval. Upstream licenses and attribution obligations remain applicable independently.
+
+## Version and provenance
+
+Use immutable Git commit hashes or explicitly named release tags when citing the historical code and results. The main branch can change for security, documentation, and repository-hygiene work without changing scientific findings. Do not treat changes to main as a scientific version update without a matching provenance audit.
+
+## Research and privacy boundaries
+
+No patient-level records or individual relocation preference data are intended to be included. The public facility file contains source-attributed institutional names/addresses; these are not clinical patient records. Any later release must undergo a separate data-license, privacy, and reproducibility review.
